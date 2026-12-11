@@ -1,0 +1,61 @@
+name: terraform-ci
+
+on:
+  pull_request:
+    paths: ["terraform/**", ".github/workflows/terraform-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["terraform/**", ".github/workflows/terraform-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: fmt + validate (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [nonprod, prod]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Format check
+        run: terraform fmt -check -recursive
+        working-directory: terraform
+      - name: Init (no backend)
+        run: terraform init -backend=false -input=false
+        working-directory: terraform/environments/${{ matrix.env }}
+      - name: Validate
+        run: terraform validate
+        working-directory: terraform/environments/${{ matrix.env }}
+
+  lint:
+    name: tflint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-linters/setup-tflint@v4
+      - name: Run tflint
+        run: |
+          tflint --init
+          tflint --recursive
+        working-directory: terraform
+
+  security:
+    name: IaC security scan (trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy config scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: terraform
+          severity: HIGH,CRITICAL
+          # Findings are reported but do not block while the baseline is being triaged.
+          # Change to '1' to make the scan a hard gate.
+          exit-code: "0"
