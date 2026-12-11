@@ -42,7 +42,7 @@ jobs:
 
       - name: Plan
         id: plan
-        run: terraform plan -no-color -input=false -lock=false
+        run: terraform plan -no-color -input=false -lock=false -var-file=terraform.tfvars.example
 
       - name: Comment plan on PR
         if: always() && steps.plan.outputs.stdout != ''

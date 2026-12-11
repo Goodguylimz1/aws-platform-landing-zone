@@ -13,3 +13,14 @@ variable "create_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "kubernetes_version" {
+  description = "EKS Kubernetes version (use one currently in standard support)."
+  type        = string
+}
+
+variable "api_allowed_cidrs" {
+  description = "CIDRs allowed to reach the public Kubernetes API endpoint (when enabled)."
+  type        = list(string)
+  default     = []
+}

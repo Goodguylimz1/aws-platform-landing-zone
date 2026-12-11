@@ -20,7 +20,7 @@ resource "aws_subnet" "public" {
   availability_zone       = var.azs[count.index]
   map_public_ip_on_launch = false
 
-  tags = merge(var.tags, { Name = "${var.name}-public-${var.azs[count.index]}", Tier = "public" })
+  tags = merge(var.tags, { Name = "${var.name}-public-${var.azs[count.index]}", Tier = "public", "kubernetes.io/role/elb" = "1" })
 }
 
 # Private subnets: second half of the address space
@@ -31,7 +31,7 @@ resource "aws_subnet" "private" {
   cidr_block        = cidrsubnet(var.cidr_block, 4, count.index + 8)
   availability_zone = var.azs[count.index]
 
-  tags = merge(var.tags, { Name = "${var.name}-private-${var.azs[count.index]}", Tier = "private" })
+  tags = merge(var.tags, { Name = "${var.name}-private-${var.azs[count.index]}", Tier = "private", "kubernetes.io/role/internal-elb" = "1" })
 }
 
 resource "aws_eip" "nat" {

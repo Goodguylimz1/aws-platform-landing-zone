@@ -11,13 +11,15 @@ It is a learning/portfolio project built from patterns I use day to day. It cont
 | `terraform/modules/vpc` | VPC across 2 AZs, public/private subnets, NAT, locked-down default SG, VPC flow logs |
 | `terraform/modules/ecr` | Container registry with immutable tags, scan-on-push, lifecycle policy |
 | `terraform/modules/github_oidc` | Keyless GitHub Actions to AWS authentication, scoped to this repo, read-only by default |
+| `terraform/modules/eks` | EKS cluster (wraps the community module): private nodes, audit logging, IRSA, public API restricted by CIDR or off |
 | `terraform/bootstrap` | One-time setup of the remote state backend: encrypted, versioned S3 bucket plus DynamoDB lock table |
 | `terraform/environments/{nonprod,prod}` | Environment roots that compose the modules |
 | `helm/sample-app` | Hardened chart: non-root, read-only filesystem, probes, resource limits, blue/green `color` label |
 | `.github/workflows` | `terraform fmt/validate`, `tflint`, `trivy` IaC scan, `helm lint`, `terraform plan` comment on pull requests |
+| `gitops/` | Argo CD app-of-apps setup that deploys the Helm chart from Git |
 | `docs/` | Architecture, SLOs and error budget policy, incident runbook, postmortem template |
 
-See [docs/architecture.md](docs/architecture.md) for the diagram and design decisions.
+See [docs/architecture.md](docs/architecture.md) for the diagram and design decisions, and [gitops/README.md](gitops/README.md) for deploying with Argo CD.
 
 ## Quick start
 
@@ -28,7 +30,7 @@ terraform init
 terraform plan
 ```
 
-`terraform plan` needs AWS credentials. Applying creates billable resources (the NAT gateway is the main cost), so run `terraform destroy` when you are done.
+`terraform plan` needs AWS credentials. Applying creates billable resources (the EKS control plane, worker nodes and NAT gateway are the main costs), so run `terraform destroy` when you are done. Set `kubernetes_version` and `api_allowed_cidrs` in `terraform.tfvars` (see the example file).
 
 Render the chart locally:
 
@@ -55,8 +57,8 @@ The `terraform-plan` workflow posts a plan as a PR comment. It stays dormant unt
 
 ## Roadmap
 
-- [ ] EKS cluster module with managed node groups
-- [ ] Argo CD for GitOps deployment of the Helm chart
+- [x] EKS cluster module with managed node groups
+- [x] Argo CD for GitOps deployment of the Helm chart
 - [x] Remote state bootstrap (S3 + DynamoDB locking)
 - [x] `terraform plan` on pull requests
 - [x] SLOs, runbook and postmortem template
