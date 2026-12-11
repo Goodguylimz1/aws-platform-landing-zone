@@ -1,1 +1,3 @@
-github_repo = "Goodguylimz1/aws-platform-landing-zone"
+github_repo          = "Goodguylimz1/aws-platform-landing-zone"
+kubernetes_version   = "1.34" # check the AWS EKS docs for a version in standard support
+create_oidc_provider = false  # set to true only if this environment is deployed to a different AWS account

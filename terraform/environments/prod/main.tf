@@ -61,3 +61,19 @@ module "github_oidc" {
   github_repo     = var.github_repo
   create_provider = var.create_oidc_provider
 }
+
+module "eks" {
+  source = "../../modules/eks"
+
+  name               = local.name
+  kubernetes_version = var.kubernetes_version
+  vpc_id             = module.vpc.vpc_id
+  subnet_ids         = module.vpc.private_subnet_ids
+
+  public_endpoint   = false
+  api_allowed_cidrs = var.api_allowed_cidrs
+
+  min_size     = 2
+  max_size     = 4
+  desired_size = 2
+}
